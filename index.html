@@ -29,7 +29,7 @@ h1{
 
 .stat{
   background:#121a2b;border:1px solid #263b57;
-  border-radius:10px;padding:12px 20px
+  border-radius:10px;padding:12px 25px
 }
 
 .stat span{
@@ -63,7 +63,6 @@ button:hover{filter:brightness(1.2)}
 <div class="hud">
   <div class="stat">SCORE<span id="score">0</span></div>
   <div class="stat">TIME<span id="time">60</span></div>
-  <div class="stat">SHIELDS<span id="shields">3</span></div>
   <div class="stat">BEST<span id="best">0</span></div>
 </div>
 
@@ -84,7 +83,6 @@ const $=id=>document.getElementById(id);
 
 let score=0;
 let time=60;
-let shields=3;
 let targets=[];
 let particles=[];
 let running=false;
@@ -98,7 +96,6 @@ $("best").textContent=best;
 function updateHUD(){
   $("score").textContent=score;
   $("time").textContent=Math.ceil(time);
-  $("shields").textContent=shields;
 }
 
 function newTarget(){
@@ -117,7 +114,6 @@ function newTarget(){
 function startGame(){
   score=0;
   time=60;
-  shields=3;
   targets=[];
   particles=[];
   running=true;
@@ -237,12 +233,7 @@ function loop(timestamp){
     t.phase+=dt*2;
   });
 
-  const expired=targets.filter(t=>t.life<=0);
-
-  expired.forEach(()=>{
-    shields--;
-  });
-
+  // Expired targets simply disappear
   targets=targets.filter(t=>t.life>0);
 
   // Slower target spawning
@@ -259,8 +250,8 @@ function loop(timestamp){
 
   particles=particles.filter(p=>p.life>0);
 
-  if(time<=0||shields<=0){
-    time=Math.max(0,time);
+  if(time<=0){
+    time=0;
     running=false;
 
     if(score>best){
@@ -270,7 +261,7 @@ function loop(timestamp){
     }
 
     $("message").textContent=
-      "Round over! Final score: "+score+
+      "Time's up! Final score: "+score+
       ". Press START to play again.";
   }
 
@@ -306,7 +297,6 @@ function hit(event){
 
 $("start").addEventListener("click",startGame);
 $("pause").addEventListener("click",pauseGame);
-
 canvas.addEventListener("pointerdown",hit);
 
 document.addEventListener("keydown",e=>{
